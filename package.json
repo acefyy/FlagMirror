@@ -12,6 +12,7 @@
     "scan": "node packages/cli/dist/index.js scan",
     "audit": "node packages/cli/dist/index.js audit",
     "prune": "node packages/cli/dist/index.js prune",
+    "reset": "git checkout -- demo-app/src/components/",
     "demo:server": "node packages/core/dist/mock/server.js",
     "demo:app": "npm run dev --prefix demo-app",
     "demo": "node scripts/run-demo.js"
