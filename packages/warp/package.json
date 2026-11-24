@@ -1,0 +1,15 @@
+{
+  "name": "@flagsmith/warp",
+  "version": "1.0.0",
+  "description": "Interactive Live Split-Screen Mirror, Persona Simulator & Time-Travel Studio for Flagsmith",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "@types/node": "^22.10.1"
+  }
+}
