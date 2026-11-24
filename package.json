@@ -1,21 +1,16 @@
 {
-  "name": "flagguard-workspace",
+  "name": "flagsmith-warp-workspace",
   "version": "1.0.0",
   "private": true,
-  "description": "FlagGuard - Automated Technical Debt Janitor & AST Refactoring Engine for Flagsmith",
+  "description": "Flagsmith Warp - Interactive Split-Screen Mirror, Persona Simulator & Time-Travel Studio",
   "workspaces": [
     "packages/*",
     "demo-app"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
-    "scan": "node packages/cli/dist/index.js scan",
-    "audit": "node packages/cli/dist/index.js audit",
-    "prune": "node packages/cli/dist/index.js prune",
-    "reset": "git checkout -- demo-app/src/components/",
-    "demo:server": "node packages/core/dist/mock/server.js",
-    "demo:app": "npm run dev --prefix demo-app",
-    "demo": "node scripts/run-demo.js"
+    "start": "node demo-app/server.js",
+    "dev": "node demo-app/server.js"
   },
   "devDependencies": {
     "typescript": "^5.7.2",

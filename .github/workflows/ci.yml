@@ -1,4 +1,4 @@
-name: FlagGuard CI Audit
+name: Flagsmith Warp CI
 
 on:
   push:
@@ -7,8 +7,8 @@ on:
     branches: [main]
 
 jobs:
-  audit:
-    name: Feature Flag Debt & CI Gate
+  build:
+    name: Build & Verify Flagsmith Warp
     runs-on: ubuntu-latest
 
     steps:
@@ -22,11 +22,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
       - name: Build packages
         run: npm run build
-
-      - name: Run FlagGuard Scan & Audit
-        run: |
-          npm run scan
