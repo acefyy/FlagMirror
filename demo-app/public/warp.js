@@ -637,8 +637,8 @@
       urlB.searchParams.set('__warp_persona', 'enterprise_us');
 
       this.mirror.open({
-        variantALabel: 'Lukas Schmidt (Free tier)',
-        variantBLabel: 'Sarah Connor (Enterprise cohort)',
+        variantALabel: 'Version A: Classic Modular Console (Flagsmith Flag: OFF)',
+        variantBLabel: 'Version B: Next-Gen Velocity Hub (Flagsmith Flag: ON)',
         variantAUrl: urlA.toString(),
         variantBUrl: urlB.toString(),
         initialSplit: 50
