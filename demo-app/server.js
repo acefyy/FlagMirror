@@ -9,739 +9,690 @@ const HTML_APP = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DevFlow &mdash; Flagsmith Warp Experiment Studio</title>
+  <title>DevFlow &mdash; Feature Flag Orchestration</title>
   <link rel="preconnect" href="https://fonts.cdnfonts.com">
   <link href="https://fonts.cdnfonts.com/css/cal-sans" rel="stylesheet">
   <style>
     :root {
-      /* Shared Tokens */
+      --bg: #090b10;
+      --surface-deep: #06070a;
+      --card: #0f1219;
+      --card-hover: #141722;
+      --raised: #181d28;
+      --raised-input: #12151f;
+      --hairline: rgba(238, 240, 245, 0.08);
+      --hairline-hover: rgba(238, 240, 245, 0.16);
+      --text-primary: #ededf2;
+      --text-secondary: #9aa1b2;
+      --text-muted: #6b7385;
+      --accent: #38bdf8;
+      --accent-muted: rgba(56, 189, 248, 0.12);
+      --positive: #4cc38a;
+      --positive-muted: rgba(76, 195, 138, 0.12);
+      --amber: #f59e0b;
+      --amber-muted: rgba(245, 158, 11, 0.12);
       --font-display: 'Cal Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-      /* Master Bar */
-      --topbar-bg: #050608;
-      --topbar-border: rgba(255, 255, 255, 0.08);
-
-      /* Version A (Classic Slate Console) */
-      --a-bg: #0f172a;
-      --a-sidebar: #0b1120;
-      --a-card: #1e293b;
-      --a-border: #334155;
-      --a-text: #f8fafc;
-      --a-text-muted: #94a3b8;
-      --a-accent: #38bdf8;
-      --a-badge: #0284c7;
-
-      /* Version B (Next-Gen Ink Workspace) */
-      --b-bg: #07080d;
-      --b-card: #0f121a;
-      --b-card-hover: #151924;
-      --b-border: rgba(238, 240, 245, 0.08);
-      --b-border-subtle: rgba(238, 240, 245, 0.14);
-      --b-text: #eef0f5;
-      --b-text-secondary: #a3a9b8;
-      --b-text-muted: #64748b;
-      --b-accent: #38bdf8;
-      --b-positive: #4cc38a;
+    /* Variant-specific contextual styling */
+    body.variant-a {
+      --cohort-accent: #94a3b8;
+      --cohort-bg-tint: rgba(148, 163, 184, 0.06);
+    }
+    body.variant-b {
+      --cohort-accent: #38bdf8;
+      --cohort-bg-tint: rgba(56, 189, 248, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      background: var(--topbar-bg);
-      color: #f8fafc;
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
       font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* MASTER TOPBAR CONTROLLER */
-    #master-topbar {
-      height: 48px;
-      background: var(--topbar-bg);
-      border-bottom: 1px solid var(--topbar-border);
-      padding: 0 18px;
+    /* Cohort Mode Banner */
+    .cohort-strip {
+      height: 32px;
+      background: var(--surface-deep);
+      border-bottom: 1px solid var(--hairline);
+      padding: 0 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      position: relative;
-      z-index: 1000;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+    .cohort-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .cohort-a-badge {
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .cohort-b-badge {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.25);
     }
 
-    .master-logo {
+    /* Header */
+    header {
+      height: 56px;
+      background: var(--surface-deep);
+      border-bottom: 1px solid var(--hairline);
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
       font-family: var(--font-display);
-      font-size: 15px;
+      font-size: 17px;
       letter-spacing: -0.01em;
-      color: #eef0f5;
+      color: var(--text-primary);
     }
-    .master-tag {
+    .brand-mark {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--accent);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-mark::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 1px;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .user-tag {
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--positive);
+    }
+    .role-badge {
       font-family: var(--font-mono);
-      font-size: 10px;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.12);
+      font-size: 11px;
+      color: var(--accent);
+      background: var(--accent-muted);
       padding: 2px 6px;
       border-radius: 4px;
     }
 
-    /* Segmented View Switcher */
-    .view-switcher {
-      display: flex;
-      background: #11141c;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 6px;
-      padding: 2px;
-      gap: 2px;
-    }
-    .view-btn {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      font-size: 11px;
-      font-weight: 500;
-      padding: 4px 12px;
-      border-radius: 4px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 120ms var(--ease);
-    }
-    .view-btn:hover { color: #f8fafc; }
-    .view-btn.active {
-      background: #1e293b;
-      color: #ffffff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
-    }
-    .view-btn-warp {
-      background: #0284c7;
-      color: white !important;
-      font-weight: 600;
-    }
-    .view-btn-warp:hover { background: #0369a1; }
-
-    /* Right controls */
-    .master-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .persona-select {
-      background: #11141c;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #eef0f5;
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .btn-qa {
-      background: #1a1e28;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #a3a9b8;
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 120ms var(--ease);
-    }
-    .btn-qa:hover { color: #f8fafc; border-color: rgba(255,255,255,0.18); }
-
-    /* STAGE VIEWPORT (FITS 100vh - 48px) */
-    #stage {
-      width: 100vw;
-      height: calc(100vh - 48px);
-      display: flex;
-      overflow: hidden;
-      position: relative;
+    /* Main Container */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 36px 24px 64px 24px;
     }
 
-    /* SPLIT CONTAINER */
-    .version-wrapper {
-      flex: 1;
-      height: 100%;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      transition: width 180ms var(--ease), flex 180ms var(--ease);
+    /* Hero */
+    .hero {
+      margin-bottom: 36px;
     }
-    .version-header-label {
-      height: 32px;
-      padding: 0 16px;
+    .hero-meta {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 11px;
+      gap: 8px;
       font-family: var(--font-mono);
-      font-weight: 500;
-      border-bottom: 1px solid;
-    }
-
-    /* VERSION A STYLES (Classic Modular Console) */
-    #version-a-container {
-      background: var(--a-bg);
-      border-right: 1px solid var(--a-border);
-    }
-    #version-a-container .version-header-label {
-      background: var(--a-sidebar);
-      border-color: var(--a-border);
-      color: var(--a-text-muted);
-    }
-    .a-body {
-      flex: 1;
-      display: flex;
-      height: calc(100% - 32px);
-      overflow: hidden;
-    }
-    .a-sidebar {
-      width: 140px;
-      background: var(--a-sidebar);
-      border-right: 1px solid var(--a-border);
-      padding: 12px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .a-nav-item {
-      padding: 6px 10px;
-      border-radius: 6px;
       font-size: 11px;
-      color: var(--a-text-muted);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .a-nav-item.active {
-      background: var(--a-card);
-      color: #38bdf8;
-      font-weight: 600;
-    }
-    .a-main {
-      flex: 1;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow: hidden;
-      justify-content: space-between;
-    }
-    .a-breadcrumb {
-      font-size: 11px;
-      color: var(--a-text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .a-card {
-      background: var(--a-card);
-      border: 1px solid var(--a-border);
-      border-radius: 8px;
-      padding: 12px;
-    }
-    .a-card-title {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--a-text);
+      color: var(--text-muted);
       margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
-    .a-stepper {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10px;
-      color: var(--a-text-muted);
-      margin-top: 6px;
+    .hero-meta span.active-tag {
+      color: var(--accent);
     }
-    .a-step-active {
-      color: #38bdf8;
-      font-weight: 600;
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: 38px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-weight: 400;
+      color: var(--text-primary);
+      margin-bottom: 8px;
     }
-    .a-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11px;
-      color: var(--a-text-muted);
-    }
-    .a-table th {
-      text-align: left;
-      padding: 4px 6px;
-      border-bottom: 1px solid var(--a-border);
-      font-weight: 500;
-      font-family: var(--font-mono);
-      font-size: 10px;
-    }
-    .a-table td {
-      padding: 5px 6px;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-      color: var(--a-text);
-    }
-    .a-badge-status {
-      background: rgba(56, 189, 248, 0.15);
-      color: #38bdf8;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 10px;
-    }
-    .a-btn {
-      background: #0284c7;
-      color: white;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 11px;
-      cursor: pointer;
-      font-weight: 600;
-      width: 100%;
-      margin-top: 8px;
-    }
-    .a-btn-outline {
-      background: transparent;
-      color: var(--a-text-muted);
-      border: 1px solid var(--a-border);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 11px;
-      cursor: pointer;
-      width: 100%;
-      margin-top: 6px;
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 15px;
+      max-width: 640px;
+      line-height: 1.5;
     }
 
-    /* VERSION B STYLES (Next-Gen Obsidian Velocity Hub) */
-    #version-b-container {
-      background: var(--b-bg);
-    }
-    #version-b-container .version-header-label {
-      background: #050608;
-      border-color: var(--b-border);
-      color: var(--b-text-muted);
-    }
-    .b-body {
-      flex: 1;
-      padding: 16px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow: hidden;
-      justify-content: space-between;
-    }
-    .b-command-bar {
-      height: 36px;
-      background: var(--b-card);
-      border: 1px solid var(--b-border);
-      border-radius: 8px;
-      padding: 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: var(--b-text-secondary);
-      font-size: 12px;
-    }
-    .b-keycap {
-      background: #1a1e28;
-      border: 1px solid rgba(255,255,255,0.1);
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-    }
-    .b-metric-ribbon {
+    /* Grid */
+    .grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
     }
-    .b-metric-card {
-      background: var(--b-card);
-      border: 1px solid var(--b-border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      transition: border-color 120ms var(--ease);
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 28px; }
     }
-    .b-metric-card:hover { border-color: var(--b-border-subtle); }
-    .b-metric-num {
-      font-family: var(--font-display);
-      font-size: 20px;
-      color: var(--b-text);
-      line-height: 1.1;
-    }
-    .b-metric-lbl {
-      font-size: 11px;
-      color: var(--b-text-muted);
-    }
-    .b-pill-positive {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--b-positive);
-    }
-    .b-content-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      flex: 1;
-      min-height: 0;
-    }
-    .b-panel {
-      background: var(--b-card);
-      border: 1px solid var(--b-border);
-      border-radius: 8px;
-      padding: 14px;
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      min-height: 290px;
+      transition: border-color 140ms var(--ease), background 140ms var(--ease);
+      position: relative;
     }
-    .b-panel-title {
-      font-family: var(--font-display);
-      font-size: 14px;
-      color: var(--b-text);
-      margin-bottom: 6px;
+    .card:hover {
+      border-color: var(--hairline-hover);
+      background: var(--card-hover);
+    }
+
+    .card-top {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
+      margin-bottom: 6px;
     }
-    .b-chart-bars {
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+    .card-flag-key {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      background: var(--surface-deep);
+      border: 1px solid var(--hairline);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .card-desc {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    /* Price styling */
+    .price-block {
       display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      height: 70px;
-      margin: 10px 0 6px 0;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 6px;
     }
-    .b-bar {
-      flex: 1;
-      background: #1a1e28;
-      border-radius: 3px;
-      transition: height 200ms var(--ease);
+    .price-number {
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 400;
+      color: var(--text-primary);
+      font-feature-settings: 'tnum';
     }
-    .b-bar.active { background: #38bdf8; }
-    .b-btn-primary {
-      height: 34px;
-      background: #eef0f5;
-      color: #07080d;
+    .price-unit {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .price-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--positive);
+      background: var(--positive-muted);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+    .features-list {
+      list-style: none;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .features-list li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .features-list li::before {
+      content: '✔';
+      font-size: 10px;
+      color: var(--positive);
+    }
+    .features-list.baseline li::before {
+      content: '•';
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      height: 38px;
+      background: var(--text-primary);
+      color: var(--surface-deep);
       border: none;
       border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 0 14px;
       cursor: pointer;
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
       transition: opacity 120ms var(--ease);
     }
-    .b-btn-primary:hover { opacity: 0.92; }
+    .btn-primary:hover { opacity: 0.92; }
 
-    /* Diagnostic footers */
-    .diagnostic-bar {
-      height: 24px;
-      padding: 0 12px;
+    .btn-secondary {
+      height: 38px;
+      background: var(--raised);
+      color: var(--text-primary);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 0 14px;
+      cursor: pointer;
+      width: 100%;
       display: flex;
       align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: background 120ms var(--ease);
+    }
+    .btn-secondary:hover { background: #222736; }
+
+    /* Flow Preview Container */
+    .flow-preview {
+      background: var(--surface-deep);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .flow-steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+    .flow-step-active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .form-row-preview {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .form-input-mock {
+      background: var(--raised-input);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Chart Block */
+    .chart-box {
+      background: var(--surface-deep);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 16px;
+      height: 135px;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
       justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-line {
+      width: 100%;
+      background: var(--raised);
+      border-radius: 3px;
+      transition: height 240ms var(--ease);
+    }
+    .bar-line.highlight {
+      background: var(--accent);
+    }
+    .bar-lbl {
       font-family: var(--font-mono);
       font-size: 10px;
-      border-top: 1px solid;
+      color: var(--text-muted);
+    }
+
+    /* Metadata row */
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .meta-val {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
     }
   </style>
 </head>
 <body>
-
-  <!-- MASTER COMPARISON TOOLBAR -->
-  <header id="master-topbar">
-    <div class="master-logo">
-      <span>FLAGSMITH WARP</span>
-      <span class="master-tag">A/B STUDIO</span>
+  <!-- Cohort Context Strip -->
+  <div class="cohort-strip">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span id="strip-cohort-badge" class="cohort-badge cohort-a-badge">Baseline &bull; Standard</span>
+      <span id="strip-cohort-desc">Showing default community tier configurations</span>
     </div>
-
-    <!-- Segmented View Switcher -->
-    <div class="view-switcher">
-      <button id="view-btn-split" class="view-btn active" onclick="switchView('split')">
-        <span>◫</span> Side-by-Side (50/50)
-      </button>
-      <button id="view-btn-a" class="view-btn" onclick="switchView('a')">
-        <span>◀</span> Version A Only
-      </button>
-      <button id="view-btn-b" class="view-btn" onclick="switchView('b')">
-        <span>▶</span> Version B Only
-      </button>
-      <button id="view-btn-warp" class="view-btn view-btn-warp" onclick="launchDraggableWarp()">
-        <span>⚡</span> Drag Slider Mirror
-      </button>
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <span>Cohort: <strong id="strip-cohort-name" style="color: var(--text-secondary); font-weight: 500;">Default</strong></span>
+      <span>Region: <strong id="strip-cohort-region" style="color: var(--text-secondary); font-weight: 500;">Global</strong></span>
     </div>
+  </div>
 
-    <!-- Right Controls -->
-    <div class="master-right">
-      <select id="persona-picker" class="persona-select" onchange="onPersonaSelect(this.value)">
-        <option value="enterprise_us">Sarah Connor (Enterprise)</option>
-        <option value="free_eu">Lukas Schmidt (Free Tier)</option>
-        <option value="beta_pro">Aisha Al-Mansoor (VIP Beta)</option>
-      </select>
-      <button class="btn-qa" onclick="copyQAPackage()">📸 Copy QA Bundle</button>
+  <header>
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <span>DevFlow</span>
+    </div>
+    <div class="user-profile">
+      <div class="user-tag">
+        <span class="status-dot"></span>
+        <span id="nav-user-name" style="color: var(--text-primary);">Member</span>
+        <span id="nav-user-tier" class="role-badge">COMMUNITY</span>
+      </div>
     </div>
   </header>
 
-  <!-- STAGE: ZERO-SCROLL COMPARISON VIEWPORT -->
-  <div id="stage">
+  <main class="container">
+    <div class="hero">
+      <div class="hero-meta">
+        <span class="status-dot"></span>
+        <span class="active-tag">ORCHESTRATION PIPELINE</span>
+        &bull;
+        <span id="hero-env-label">FLAGS EVALUATED VIA FLAGSMITH RUNTIME</span>
+      </div>
+      <h1 id="hero-headline">Continuous deployment infrastructure</h1>
+      <p id="hero-subtext">Automated canary routing, remote configurations, and multivariate experimentation powered by Flagsmith.</p>
+    </div>
 
-    <!-- VERSION A: CLASSIC MODULAR DASHBOARD CONSOLE -->
-    <div id="version-a-container" class="version-wrapper">
-      <div class="version-header-label">
-        <span style="color: #94a3b8;">VERSION A &bull; CLASSIC MODULAR CONSOLE</span>
-        <span style="color: #64748b;">Flag: new_checkout_flow = OFF</span>
+    <div class="grid">
+      <!-- 1. PRICING EXPERIMENT -->
+      <div class="card" id="card-pricing">
+        <div>
+          <div class="card-top">
+            <h2 class="card-title">Subscription tier</h2>
+            <span class="card-flag-key">pricing_display</span>
+          </div>
+          <p class="card-desc">Multivariate experiment evaluating annual commitment versus monthly billing conversion.</p>
+          <div id="pricing-render-area"></div>
+        </div>
       </div>
 
-      <div class="a-body">
-        <!-- Compact Sidebar -->
-        <div class="a-sidebar">
-          <div class="a-nav-item active"><span>▦</span> Pipelines</div>
-          <div class="a-nav-item"><span>🚀</span> Deployments</div>
-          <div class="a-nav-item"><span>📊</span> Analytics</div>
-          <div class="a-nav-item"><span>💳</span> Billing</div>
-          <div class="a-nav-item"><span>⚙</span> Settings</div>
+      <!-- 2. CHECKOUT FLOW -->
+      <div class="card" id="card-checkout">
+        <div>
+          <div class="card-top">
+            <h2 class="card-title">Checkout checkout path</h2>
+            <span class="card-flag-key">new_checkout_flow</span>
+          </div>
+          <p class="card-desc">Evaluating friction reduction between express authentication and standard form inputs.</p>
+          <div id="checkout-render-area"></div>
         </div>
+      </div>
 
-        <!-- Main Content (Fits Screen) -->
-        <div class="a-main">
-          <!-- Stepper Card -->
-          <div class="a-card">
-            <div class="a-breadcrumb">
-              <span>acme-corp</span> / <span>core-api</span> / <span style="color: #38bdf8;">prod-east-1</span>
-            </div>
-            <div class="a-stepper">
-              <span class="a-step-active">1. Commit #8f2a9 (passed)</span> &rarr;
-              <span class="a-step-active">2. Test Suite (passed)</span> &rarr;
-              <span style="color: #e2e8f0; font-weight: 500;">3. Staging Validation</span> &rarr;
-              <span>4. Production</span>
-            </div>
+      <!-- 3. VELOCITY ANALYTICS -->
+      <div class="card" id="card-analytics">
+        <div>
+          <div class="card-top">
+            <h2 class="card-title">Pipeline duration</h2>
+            <span class="card-flag-key">v2_analytics_chart</span>
           </div>
+          <p class="card-desc">Distribution of deployment queue latency across active runner nodes.</p>
+          <div id="analytics-render-area"></div>
+        </div>
+      </div>
 
-          <!-- Dual Modular Panels -->
-          <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; flex: 1;">
-            <!-- Left: Classic Table -->
-            <div class="a-card" style="display: flex; flex-direction: column; justify-content: space-between;">
-              <div>
-                <div class="a-card-title">
-                  <span>Execution History</span>
-                  <span class="a-badge-status">4 active</span>
-                </div>
-                <table class="a-table">
-                  <thead>
-                    <tr><th>Branch</th><th>Author</th><th>Time</th><th>Result</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>main</td><td>s.connor</td><td>4.2m</td><td style="color:#38bdf8;">Passed</td></tr>
-                    <tr><td>feat/api</td><td>l.schmidt</td><td>3.8m</td><td style="color:#38bdf8;">Passed</td></tr>
-                    <tr><td>hotfix/db</td><td>d.vader</td><td>2.1m</td><td style="color:#f87171;">Failed</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <button class="a-btn-outline">Download Audit Logs</button>
-            </div>
-
-            <!-- Right: Standard Checkout & Billing -->
-            <div class="a-card" style="display: flex; flex-direction: column; justify-content: space-between;">
-              <div>
-                <div class="a-card-title">
-                  <span>Billing Plan</span>
-                  <span style="font-size: 11px; color: #94a3b8;">Monthly</span>
-                </div>
-                <div style="font-size: 24px; font-weight: 700; color: #f8fafc; margin-bottom: 4px;">
-                  $49 <span style="font-size: 11px; color: #94a3b8; font-weight: 400;">/ user / mo</span>
-                </div>
-                <div style="font-size: 11px; color: #94a3b8; line-height: 1.4;">
-                  Standard multi-step invoicing. 4-step manual verification wizard required.
-                </div>
-              </div>
-              <div>
-                <button class="a-btn">Continue to Step 2 &rarr;</button>
-              </div>
-            </div>
+      <!-- 4. COPILOT FEATURE GATE -->
+      <div class="card" id="card-copilot">
+        <div>
+          <div class="card-top">
+            <h2 class="card-title">Automated PR reviewer</h2>
+            <span class="card-flag-key">beta_ai_copilot</span>
           </div>
-
-          <!-- Diagnostic Strip -->
-          <div class="diagnostic-bar" style="background: var(--a-sidebar); border-color: var(--a-border); color: var(--a-text-muted);">
-            <span>Flagsmith SDK: Active (v2.4.1)</span>
-            <span>Latency: 28ms &bull; Cache: Hit</span>
-          </div>
+          <p class="card-desc">Synthetic test coverage analysis and automated rollback checks on opened pull requests.</p>
+          <div id="ai-copilot-render-area"></div>
         </div>
       </div>
     </div>
+  </main>
 
-    <!-- VERSION B: NEXT-GEN OBSIDIAN VELOCITY HUB -->
-    <div id="version-b-container" class="version-wrapper">
-      <div class="version-header-label">
-        <span style="color: #38bdf8;">VERSION B &bull; NEXT-GEN VELOCITY HUB</span>
-        <span style="color: #4cc38a;">Flag: new_checkout_flow = ON &bull; Lift: +34%</span>
-      </div>
-
-      <div class="b-body">
-        <!-- Minimal Command Bar Search -->
-        <div class="b-command-bar">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="color: #38bdf8;">⚡</span>
-            <span>Deploy velocity stream</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <span style="font-size: 11px; color: var(--b-text-muted);">Quick Action</span>
-            <span class="b-keycap">&fnof;</span>
-            <span class="b-keycap">K</span>
-          </div>
-        </div>
-
-        <!-- High-Impact Velocity Metric Ribbon -->
-        <div class="b-metric-ribbon">
-          <div class="b-metric-card">
-            <span class="b-metric-num">3.2m</span>
-            <span class="b-metric-lbl">Queue Latency</span>
-            <span class="b-pill-positive">&uarr; 34% faster</span>
-          </div>
-          <div class="b-metric-card">
-            <span class="b-metric-num">99.98%</span>
-            <span class="b-metric-lbl">Success Rate</span>
-            <span class="b-pill-positive">Zero rollbacks</span>
-          </div>
-          <div class="b-metric-card">
-            <span class="b-metric-num">$39</span>
-            <span class="b-metric-lbl">Annual Rate</span>
-            <span style="font-family: var(--font-mono); font-size: 10px; color: #38bdf8;">Save 20%</span>
-          </div>
-        </div>
-
-        <!-- Two Fluid Cards -->
-        <div class="b-content-grid">
-          <!-- Live Velocity Pulse -->
-          <div class="b-panel">
-            <div>
-              <div class="b-panel-title">
-                <span>Pipeline Pulse</span>
-                <span style="font-family: var(--font-mono); font-size: 10px; color: #4cc38a;">Live 1.4s</span>
-              </div>
-              <div style="font-size: 11px; color: var(--b-text-muted);">Daily frequency distribution</div>
-              <div class="b-chart-bars">
-                <div class="b-bar" style="height: 35%;"></div>
-                <div class="b-bar" style="height: 55%;"></div>
-                <div class="b-bar" style="height: 40%;"></div>
-                <div class="b-bar" style="height: 75%;"></div>
-                <div class="b-bar active" style="height: 95%;"></div>
-              </div>
-            </div>
-            <button class="b-btn-primary" style="background: #1a1e28; color: #eef0f5; border: 1px solid rgba(255,255,255,0.08);">
-              Trigger Instant Deploy
-            </button>
-          </div>
-
-          <!-- Express Checkout & Feature Gate -->
-          <div class="b-panel">
-            <div>
-              <div class="b-panel-title">
-                <span>Express Tier</span>
-                <span style="font-family: var(--font-mono); font-size: 10px; color: #38bdf8;">Instant</span>
-              </div>
-              <div style="font-size: 11px; color: var(--b-text-secondary); margin-bottom: 8px;">
-                1-Click Biometric Apple Pay / WebAuthn upgrade.
-              </div>
-              <div style="font-size: 10px; color: var(--b-text-muted); line-height: 1.4;">
-                &bull; Unlimited concurrent runners<br>
-                &bull; Automated AI PR test synthesis
-              </div>
-            </div>
-            <button class="b-btn-primary">
-               Pay $39.00 in 1-Click
-            </button>
-          </div>
-        </div>
-
-        <!-- Diagnostic Strip -->
-        <div class="diagnostic-bar" style="background: #050608; border-color: var(--b-border); color: var(--b-text-muted);">
-          <span>Bayesian Stats: 96.4% Win Probability</span>
-          <span style="color: #4cc38a;">Variant B Outperforming</span>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Include Flagsmith Warp Runtime Engine -->
   <script src="/warp.js"></script>
   <script>
-    // Initialize Flagsmith Warp
     const warp = window.FlagsmithWarp.init({
       onPersonaUpdate: (persona) => {
-        const picker = document.getElementById('persona-picker');
-        if (picker) picker.value = persona.id;
+        updateNavbar(persona);
+        renderApp();
+      },
+      onFlagsUpdate: () => {
+        renderApp();
       }
     });
 
-    // Initial URL Parameter Check for Iframe Mirroring
-    const urlParams = new URLSearchParams(window.location.search);
-    const variantParam = urlParams.get('__warp_variant');
-    if (variantParam === 'A') {
-      document.getElementById('master-topbar').style.display = 'none';
-      document.getElementById('version-a-container').style.display = 'flex';
-      document.getElementById('version-b-container').style.display = 'none';
-      document.getElementById('stage').style.height = '100vh';
-    } else if (variantParam === 'B') {
-      document.getElementById('master-topbar').style.display = 'none';
-      document.getElementById('version-a-container').style.display = 'none';
-      document.getElementById('version-b-container').style.display = 'flex';
-      document.getElementById('stage').style.height = '100vh';
-    }
+    function updateNavbar(persona) {
+      document.getElementById('nav-user-name').textContent = persona.name;
+      const tierEl = document.getElementById('nav-user-tier');
+      const tier = (persona.traits.tier || 'USER').toUpperCase();
+      tierEl.textContent = tier;
 
-    // View Switching Logic
-    function switchView(mode) {
-      const btnSplit = document.getElementById('view-btn-split');
-      const btnA = document.getElementById('view-btn-a');
-      const btnB = document.getElementById('view-btn-b');
-      const paneA = document.getElementById('version-a-container');
-      const paneB = document.getElementById('version-b-container');
+      // Update Cohort Context Strip
+      const badgeEl = document.getElementById('strip-cohort-badge');
+      const descEl = document.getElementById('strip-cohort-desc');
+      const nameEl = document.getElementById('strip-cohort-name');
+      const regEl = document.getElementById('strip-cohort-region');
 
-      btnSplit.classList.remove('active');
-      btnA.classList.remove('active');
-      btnB.classList.remove('active');
-
-      if (mode === 'split') {
-        btnSplit.classList.add('active');
-        paneA.style.display = 'flex';
-        paneB.style.display = 'flex';
-        paneA.style.flex = '1';
-        paneB.style.flex = '1';
-      } else if (mode === 'a') {
-        btnA.classList.add('active');
-        paneA.style.display = 'flex';
-        paneB.style.display = 'none';
-        paneA.style.flex = '1';
-      } else if (mode === 'b') {
-        btnB.classList.add('active');
-        paneA.style.display = 'none';
-        paneB.style.display = 'flex';
-        paneB.style.flex = '1';
+      if (persona.traits.tier === 'enterprise') {
+        document.body.className = 'variant-b';
+        badgeEl.className = 'cohort-badge cohort-b-badge';
+        badgeEl.innerHTML = '&bull; Experiment Cohort (v2.1)';
+        descEl.textContent = 'Active Flagsmith A/B test: Express Checkout + Annual billing';
+        nameEl.textContent = 'Enterprise US';
+        regEl.textContent = 'us-east-1';
+      } else {
+        document.body.className = 'variant-a';
+        badgeEl.className = 'cohort-badge cohort-a-badge';
+        badgeEl.innerHTML = '&bull; Baseline Cohort (v1.0)';
+        descEl.textContent = 'Control group: Standard 3-step form + Monthly billing';
+        nameEl.textContent = 'Free Community EU';
+        regEl.textContent = 'eu-central-1';
       }
     }
 
-    function launchDraggableWarp() {
-      warp.launchMirror();
+    function renderApp() {
+      // 1. Pricing Card
+      const pricingVal = warp.getFlag('pricing_display');
+      const pricingEl = document.getElementById('pricing-render-area');
+      if (pricingVal === 'annual') {
+        pricingEl.innerHTML = \`
+          <div class="price-block">
+            <span class="price-number">$39</span>
+            <span class="price-unit">per seat / month</span>
+            <span class="price-pill">Annual commitment &bull; save $120/yr</span>
+          </div>
+          <ul class="features-list">
+            <li>Dedicated autoscaling build clusters</li>
+            <li>99.9% uptime SLA with priority routing</li>
+            <li>Immutable audit logs & compliance exporter</li>
+          </ul>
+          <button class="btn-primary">Update to Annual Plan</button>
+        \`;
+      } else {
+        pricingEl.innerHTML = \`
+          <div class="price-block">
+            <span class="price-number">$49</span>
+            <span class="price-unit">per seat / month</span>
+          </div>
+          <ul class="features-list baseline">
+            <li>3 shared community build runners</li>
+            <li>Standard queue priority & public docs support</li>
+            <li>Flexible pay-as-you-go monthly invoicing</li>
+          </ul>
+          <button class="btn-secondary">Subscribe monthly &rarr;</button>
+        \`;
+      }
+
+      // 2. Checkout Card
+      const checkoutFlag = warp.getFlag('new_checkout_flow');
+      const checkoutEl = document.getElementById('checkout-render-area');
+      if (checkoutFlag) {
+        checkoutEl.innerHTML = \`
+          <div class="flow-preview">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
+              <span style="font-size: 13px; font-weight: 500; color: var(--accent);">Biometric express checkout</span>
+              <span style="font-family: var(--font-mono); font-size: 10px; color: var(--positive);">Pre-verified</span>
+            </div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+              Passkey authentication verified for Sarah Connor (sarah_corp_us_9942).
+            </div>
+            <button class="btn-primary">Authorize $39.00 with 1-Click</button>
+          </div>
+        \`;
+      } else {
+        checkoutEl.innerHTML = \`
+          <div class="flow-preview">
+            <div class="flow-steps">
+              <span class="flow-step-active">1. Account</span> &rsaquo;
+              <span>2. Billing details</span> &rsaquo;
+              <span>3. Verification</span>
+            </div>
+            <div class="form-row-preview">
+              <div class="form-input-mock">org: acme-corp</div>
+              <div class="form-input-mock">vat: DE-948102</div>
+            </div>
+            <button class="btn-secondary">Proceed to billing address &rarr;</button>
+          </div>
+        \`;
+      }
+
+      // 3. Analytics Card
+      const chartFlag = warp.getFlag('v2_analytics_chart');
+      const analyticsEl = document.getElementById('analytics-render-area');
+      if (chartFlag === 'interactive_bar') {
+        analyticsEl.innerHTML = \`
+          <div class="chart-box">
+            <div class="bar-col"><div class="bar-line" style="height: 38%;"></div><span class="bar-lbl">Mon</span></div>
+            <div class="bar-col"><div class="bar-line" style="height: 52%;"></div><span class="bar-lbl">Tue</span></div>
+            <div class="bar-col"><div class="bar-line" style="height: 44%;"></div><span class="bar-lbl">Wed</span></div>
+            <div class="bar-col"><div class="bar-line" style="height: 68%;"></div><span class="bar-lbl">Thu</span></div>
+            <div class="bar-col"><div class="bar-line highlight" style="height: 94%;"></div><span class="bar-lbl" style="color: var(--accent);">Fri</span></div>
+          </div>
+          <div class="meta-row">
+            <span>Peak queue latency: <strong class="meta-val">1.8m</strong></span>
+            <span>Throughput: <strong class="meta-val" style="color: var(--positive);">+42%</strong></span>
+          </div>
+        \`;
+      } else {
+        analyticsEl.innerHTML = \`
+          <div class="chart-box" style="align-items: center; justify-content: center; font-size: 13px; color: var(--text-muted);">
+            74 pipeline runs completed in the last 24 hours
+          </div>
+          <div class="meta-row">
+            <span>Average queue latency: <strong class="meta-val">3.4m</strong></span>
+            <span>Runner status: <strong class="meta-val">Normal</strong></span>
+          </div>
+        \`;
+      }
+
+      // 4. Copilot Card
+      const aiFlag = warp.getFlag('beta_ai_copilot');
+      const aiEl = document.getElementById('ai-copilot-render-area');
+      if (aiFlag) {
+        aiEl.innerHTML = \`
+          <div class="flow-preview">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
+              <span style="font-size: 13px; font-weight: 500; color: var(--accent);">Synthetic test analyzer active</span>
+              <span style="font-family: var(--font-mono); font-size: 10px; color: var(--positive);">v1.4.2</span>
+            </div>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">
+              2 integration tests synthesized for payment webhook handler. Zero regressions detected.
+            </div>
+            <button class="btn-primary">Inspect & Merge Branch</button>
+          </div>
+        \`;
+      } else {
+        aiEl.innerHTML = \`
+          <div class="flow-preview">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
+              <span style="font-size: 13px; font-weight: 500;">Manual peer review checklist</span>
+              <span style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);">Standard</span>
+            </div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+              Requires 2 peer approvals and green CI linter before staging promotion.
+            </div>
+            <button class="btn-secondary">Request peer review &rarr;</button>
+          </div>
+        \`;
+      }
     }
 
-    function onPersonaSelect(id) {
-      const found = window.FlagsmithWarp.DEFAULT_PERSONAS.find(p => p.id === id);
-      if (found) warp.setPersona(found);
-    }
-
-    function copyQAPackage() {
-      warp.exportQASnapshot();
-    }
+    renderApp();
   </script>
 </body>
 </html>`;
@@ -761,5 +712,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`[DevFlow Zero-Scroll Comparison] Running at http://localhost:${PORT}`);
+  console.log(`[DevFlow Enhanced] Running at http://localhost:${PORT}`);
 });
