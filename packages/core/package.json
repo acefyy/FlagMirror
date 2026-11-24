@@ -1,0 +1,21 @@
+{
+  "name": "@flagguard/core",
+  "version": "1.0.0",
+  "description": "Core AST analysis and Flagsmith client for FlagGuard",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "ts-morph": "^25.0.1",
+    "diff": "^7.0.0",
+    "picocolors": "^1.1.1",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "@types/node": "^22.10.1",
+    "@types/diff": "^7.0.1"
+  }
+}

@@ -1,0 +1,36 @@
+services:
+  flagsmith-db:
+    image: postgres:15-alpine
+    container_name: flagsmith-postgres
+    environment:
+      POSTGRES_USER: flagsmith
+      POSTGRES_PASSWORD: flagsmith_password
+      POSTGRES_DB: flagsmith
+    ports:
+      - "5432:5432"
+    volumes:
+      - flagsmith_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flagsmith -d flagsmith"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  flagsmith:
+    image: flagsmith/flagsmith:latest
+    container_name: flagsmith-server
+    environment:
+      DATABASE_URL: postgresql://flagsmith:flagsmith_password@flagsmith-db:5432/flagsmith
+      FLAGSMITH_ENFORCE_USER_PERMISSIONS: "false"
+      ENABLE_ENVIRONMENT_PERMISSIONS: "false"
+      SECRET_KEY: "flagguard-demo-secret-key-flagsmith-hackathon"
+      ALLOW_REGISTRATION_WITHOUT_INVITE: "true"
+      ENABLE_RELOAD: "true"
+    ports:
+      - "8000:8000"
+    depends_on:
+      flagsmith-db:
+        condition: service_healthy
+
+volumes:
+  flagsmith_pgdata:

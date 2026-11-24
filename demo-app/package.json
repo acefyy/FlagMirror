@@ -1,0 +1,10 @@
+{
+  "name": "demo-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Realistic SaaS App with Flagsmith Feature Flags for FlagGuard Demo",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}
