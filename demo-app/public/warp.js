@@ -1,64 +1,28 @@
 /**
- * Flagsmith Warp Client Engine (Unslopped & Polished)
- * Interactive Split-Screen Mirror, Persona Simulator & Time-Travel Flight Recorder
+ * Flagsmith Warp Client Engine (Grey & Black Monochrome Edition)
+ * Minimal, user-friendly live comparison studio & persona simulator
  */
 
 (function (global) {
   const DEFAULT_PERSONAS = [
     {
+      id: 'free_eu',
+      name: 'Lukas Schmidt',
+      summary: 'Standard self-serve plan with monthly billing and standard checkout',
+      tier: 'Standard',
+      traits: {
+        tier: 'standard',
+        annual_plan: false
+      }
+    },
+    {
       id: 'enterprise_us',
       name: 'Sarah Connor',
-      role: 'Staff Infrastructure Engineer',
-      identity: 'sarah_corp_us_9942',
+      summary: 'Enterprise tier with annual savings, 1-click checkout, and automated reviews',
       tier: 'Enterprise',
       traits: {
         tier: 'enterprise',
-        country: 'US',
-        beta_tester: true,
-        team_size: 45,
         annual_plan: true
-      }
-    },
-    {
-      id: 'free_eu',
-      name: 'Lukas Schmidt',
-      role: 'Backend Contributor',
-      identity: 'lukas_dev_de_102',
-      tier: 'Free',
-      traits: {
-        tier: 'free',
-        country: 'DE',
-        beta_tester: false,
-        team_size: 1,
-        annual_plan: false
-      }
-    },
-    {
-      id: 'beta_pro',
-      name: 'Aisha Al-Mansoor',
-      role: 'Lead Architect',
-      identity: 'aisha_vip_uk_771',
-      tier: 'Pro',
-      traits: {
-        tier: 'pro',
-        country: 'UK',
-        beta_tester: true,
-        team_size: 8,
-        annual_plan: true
-      }
-    },
-    {
-      id: 'anonymous_visitor',
-      name: 'Anonymous Guest',
-      role: 'Unauthenticated visitor',
-      identity: 'anon_guest_4821',
-      tier: 'Guest',
-      traits: {
-        tier: 'anonymous',
-        country: 'CA',
-        beta_tester: false,
-        team_size: 0,
-        annual_plan: false
       }
     }
   ];
@@ -68,7 +32,6 @@
       this.overlayElement = null;
       this.isDragging = false;
       this.splitPercentage = 50;
-      this.syncScrollEnabled = true;
       this.isSyncingScroll = false;
     }
 
@@ -86,58 +49,55 @@
         width: 100vw;
         height: 100vh;
         z-index: 999999;
-        background: #06070a;
+        background: #0a0a0a;
         display: flex;
         flex-direction: column;
         user-select: none;
-        animation: warpFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
       `;
 
-      // Top comparison control bar
+      // Top control bar
       const topBar = document.createElement('div');
       topBar.style.cssText = `
-        height: 52px;
-        background: #06070a;
-        border-bottom: 1px solid rgba(238, 240, 245, 0.08);
+        height: 48px;
+        background: #0e0e0e;
+        border-bottom: 1px solid #222222;
         display: flex;
         justify-content: space-between;
         align-items: center;
         padding: 0 24px;
-        color: #ededf2;
+        color: #f5f5f5;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       `;
 
       topBar.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 14px;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <div style="width: 8px; height: 8px; border-radius: 50%; background: #38bdf8;"></div>
-            <span style="font-family: 'Cal Sans', sans-serif; font-size: 15px; letter-spacing: -0.01em;">Warp Split-Screen Studio</span>
+            <div style="width: 8px; height: 8px; border-radius: 2px; background: #ffffff;"></div>
+            <span style="font-family: 'Cal Sans', sans-serif; font-size: 15px; letter-spacing: -0.01em;">Warp Studio &bull; Side-by-Side View</span>
           </div>
 
-          <div style="height: 14px; width: 1px; background: rgba(238, 240, 245, 0.12);"></div>
+          <div style="height: 14px; width: 1px; background: #262626;"></div>
 
-          <div style="display: flex; align-items: center; gap: 12px; font-size: 12px;">
-            <div style="display: flex; align-items: center; gap: 6px; background: #0f1219; border: 1px solid rgba(148, 163, 184, 0.2); padding: 3px 10px; border-radius: 4px;">
-              <span style="color: #94a3b8;">&bull; Left:</span>
-              <span style="color: #cbd5e1; font-weight: 500;">Baseline (Free &bull; Monthly &bull; 3-Step)</span>
-            </div>
-            <span style="color: #6b7385; font-size: 11px; font-family: ui-monospace, monospace;">VS</span>
-            <div style="display: flex; align-items: center; gap: 6px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); padding: 3px 10px; border-radius: 4px;">
-              <span style="color: #38bdf8;">&bull; Right:</span>
-              <span style="color: #7dd3fc; font-weight: 500;">Experiment (Enterprise &bull; Annual &bull; 1-Click)</span>
-            </div>
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
+            <span style="background: #181818; border: 1px solid #2a2a2a; color: #cccccc; padding: 2px 8px; border-radius: 4px;">
+              Left: Standard Edition
+            </span>
+            <span style="color: #666666;">vs</span>
+            <span style="background: #181818; border: 1px solid #2a2a2a; color: #ffffff; padding: 2px 8px; border-radius: 4px;">
+              Right: Enterprise Edition
+            </span>
           </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 14px;">
-          <span id="warp-split-counter" style="color: #9aa1b2; font-size: 12px; font-family: ui-monospace, monospace; background: #0f1219; border: 1px solid rgba(238, 240, 245, 0.08); padding: 3px 8px; border-radius: 4px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span id="warp-split-counter" style="color: #888888; font-size: 11px; font-family: ui-monospace, monospace; background: #141414; border: 1px solid #222222; padding: 3px 8px; border-radius: 4px;">
             50% / 50%
           </span>
-          <button id="warp-btn-snap" style="background: #181d28; color: #9aa1b2; border: 1px solid rgba(238, 240, 245, 0.08); padding: 5px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; transition: background 120ms;">
-            Reset 50/50
+          <button id="warp-btn-snap" style="background: #181818; color: #cccccc; border: 1px solid #2a2a2a; padding: 4px 10px; border-radius: 4px; font-size: 11px; cursor: pointer;">
+            Center
           </button>
-          <button id="warp-btn-close" style="background: transparent; color: #ededf2; border: 1px solid rgba(238, 240, 245, 0.16); padding: 5px 14px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; transition: background 120ms;">
-            Exit Mirror (ESC)
+          <button id="warp-btn-close" style="background: #ffffff; color: #0a0a0a; border: none; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: 500; cursor: pointer;">
+            Exit &times;
           </button>
         </div>
       `;
@@ -148,12 +108,12 @@
         position: relative;
         flex: 1;
         width: 100%;
-        height: calc(100vh - 52px);
+        height: calc(100vh - 48px);
         overflow: hidden;
         display: flex;
       `;
 
-      // Pane A (Left / Baseline)
+      // Pane A (Left / Standard)
       const paneA = document.createElement('div');
       paneA.id = 'warp-pane-a';
       paneA.style.cssText = `
@@ -166,7 +126,6 @@
       `;
 
       const iframeA = document.createElement('iframe');
-      iframeA.id = 'warp-iframe-a';
       iframeA.src = options.variantAUrl;
       iframeA.style.cssText = `
         position: absolute;
@@ -178,7 +137,7 @@
       `;
       paneA.appendChild(iframeA);
 
-      // Pane B (Right / Experiment)
+      // Pane B (Right / Enterprise)
       const paneB = document.createElement('div');
       paneB.id = 'warp-pane-b';
       paneB.style.cssText = `
@@ -188,11 +147,10 @@
         height: 100%;
         width: ${100 - this.splitPercentage}%;
         overflow: hidden;
-        border-left: 1px solid rgba(56, 189, 248, 0.2);
+        border-left: 1px solid #282828;
       `;
 
       const iframeB = document.createElement('iframe');
-      iframeB.id = 'warp-iframe-b';
       iframeB.src = options.variantBUrl;
       iframeB.style.cssText = `
         position: absolute;
@@ -204,7 +162,7 @@
       `;
       paneB.appendChild(iframeB);
 
-      // Draggable divider
+      // Minimalist hairline divider
       const divider = document.createElement('div');
       divider.id = 'warp-divider-line';
       divider.style.cssText = `
@@ -213,10 +171,9 @@
         left: calc(${this.splitPercentage}% - 2px);
         width: 4px;
         height: 100%;
-        background: #38bdf8;
+        background: #ffffff;
         cursor: col-resize;
         z-index: 50;
-        transition: background 120ms;
       `;
 
       const knob = document.createElement('div');
@@ -225,22 +182,20 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        width: 32px;
-        height: 32px;
+        width: 26px;
+        height: 26px;
         border-radius: 50%;
-        background: #06070a;
-        border: 1.5px solid #38bdf8;
-        color: #38bdf8;
+        background: #0a0a0a;
+        border: 1px solid #ffffff;
+        color: #ffffff;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 11px;
-        font-weight: 700;
+        font-size: 10px;
         font-family: ui-monospace, monospace;
         pointer-events: none;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
       `;
-      knob.innerHTML = `◀▶`;
+      knob.innerHTML = `&larr;&rarr;`;
       divider.appendChild(knob);
 
       viewportArea.appendChild(paneA);
@@ -252,13 +207,12 @@
       document.body.appendChild(overlay);
       this.overlayElement = overlay;
 
-      // Synchronize scroll and hover interactions
-      const setupSyncInteractions = () => {
+      // Sync scroll
+      const syncScroll = () => {
         try {
           const winA = iframeA.contentWindow;
           const winB = iframeB.contentWindow;
           if (winA && winB) {
-            // Synchronize Scroll
             winA.addEventListener('scroll', () => {
               if (this.isSyncingScroll) return;
               this.isSyncingScroll = true;
@@ -271,41 +225,17 @@
               winA.scrollTo(winB.scrollX, winB.scrollY);
               requestAnimationFrame(() => (this.isSyncingScroll = false));
             });
-
-            // Synchronize Card Hover
-            ['card-pricing', 'card-checkout', 'card-analytics', 'card-copilot'].forEach((cardId) => {
-              const elA = winA.document.getElementById(cardId);
-              const elB = winB.document.getElementById(cardId);
-              if (elA && elB) {
-                elA.addEventListener('mouseenter', () => {
-                  elB.style.borderColor = 'rgba(56, 189, 248, 0.4)';
-                  elB.style.background = '#141722';
-                });
-                elA.addEventListener('mouseleave', () => {
-                  elB.style.borderColor = '';
-                  elB.style.background = '';
-                });
-                elB.addEventListener('mouseenter', () => {
-                  elA.style.borderColor = 'rgba(148, 163, 184, 0.4)';
-                  elA.style.background = '#141722';
-                });
-                elB.addEventListener('mouseleave', () => {
-                  elA.style.borderColor = '';
-                  elA.style.background = '';
-                });
-              }
-            });
           }
         } catch (e) {}
       };
-      iframeA.onload = setupSyncInteractions;
-      iframeB.onload = setupSyncInteractions;
+      iframeA.onload = syncScroll;
+      iframeB.onload = syncScroll;
 
-      // Divider Dragging
+      // Drag
       const updatePosition = (clientX) => {
         const rect = viewportArea.getBoundingClientRect();
         let percent = ((clientX - rect.left) / rect.width) * 100;
-        percent = Math.max(8, Math.min(92, percent));
+        percent = Math.max(10, Math.min(90, percent));
         this.splitPercentage = Math.round(percent);
 
         paneA.style.width = `${this.splitPercentage}%`;
@@ -351,9 +281,6 @@
           this.close();
           if (options.onClose) options.onClose();
           window.removeEventListener('keydown', onKeyDown);
-        } else if (e.code === 'Space' && (e.target === document.body || e.target === overlay)) {
-          e.preventDefault();
-          updatePosition(viewportArea.getBoundingClientRect().left + viewportArea.getBoundingClientRect().width / 2);
         }
       };
       window.addEventListener('keydown', onKeyDown);
@@ -370,12 +297,12 @@
   class WarpHud {
     constructor(options = {}) {
       this.options = options;
-      this.activePersona = DEFAULT_PERSONAS[0];
+      this.activePersona = DEFAULT_PERSONAS[0]; // Lukas (Standard) by default
       this.flags = options.flags || [
-        { name: 'new_checkout_flow', enabled: true, isMultivariate: false, description: 'Express authentication versus form checkout' },
-        { name: 'pricing_display', enabled: true, isMultivariate: true, variants: ['annual', 'monthly'], description: 'Annual commitment versus monthly subscription' },
-        { name: 'v2_analytics_chart', enabled: true, isMultivariate: true, variants: ['interactive_bar', 'simple_sparkline'], description: 'Detailed queue bars versus aggregated sparkline' },
-        { name: 'beta_ai_copilot', enabled: true, isMultivariate: false, description: 'Automated test suite review gate' }
+        { key: 'pricing_display', label: 'Billing Cycle', options: [{ label: 'Annual (Save 20%)', val: 'annual' }, { label: 'Monthly', val: 'monthly' }] },
+        { key: 'new_checkout_flow', label: 'Checkout Method', options: [{ label: '1-Click Express', val: true }, { label: 'Standard Form', val: false }] },
+        { key: 'v2_analytics_chart', label: 'Queue Metrics Detail', options: [{ label: 'Performance Breakdown', val: 'interactive_bar' }, { label: 'Simple Summary', val: 'simple_sparkline' }] },
+        { key: 'beta_ai_copilot', label: 'Code Review Mode', options: [{ label: 'Automated Verification', val: true }, { label: 'Manual Peer Approval', val: false }] }
       ];
       this.overrides = {};
       this.mirror = new WarpMirror();
@@ -410,51 +337,58 @@
       container.id = 'flagsmith-warp-hud';
       container.style.cssText = `
         position: fixed;
-        bottom: 24px;
-        right: 24px;
+        bottom: 20px;
+        right: 20px;
         z-index: 999990;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       `;
 
+      // Refined monochrome trigger button
       const triggerBtn = document.createElement('button');
       triggerBtn.id = 'warp-trigger-btn';
       triggerBtn.style.cssText = `
-        background: #06070a;
-        color: #ededf2;
-        border: 1px solid rgba(238, 240, 245, 0.16);
-        border-radius: 8px;
-        padding: 8px 14px;
-        font-size: 13px;
+        background: #141414;
+        color: #f0f0f0;
+        border: 1px solid #282828;
+        border-radius: 6px;
+        padding: 7px 12px;
+        font-size: 12px;
+        font-weight: 500;
         cursor: pointer;
         display: flex;
         align-items: center;
         gap: 8px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        transition: border-color 120ms, background 120ms;
       `;
       triggerBtn.innerHTML = `
-        <span style="width: 6px; height: 6px; border-radius: 50%; background: #38bdf8;"></span>
-        <span style="font-family: 'Cal Sans', sans-serif; font-size: 14px;">Warp Studio</span>
-        <span style="color: #6b7385; font-size: 12px;">&bull; ${this.activePersona.name}</span>
+        <span style="width: 6px; height: 6px; border-radius: 1px; background: #ffffff;"></span>
+        <span style="font-family: 'Cal Sans', sans-serif; font-size: 13px;">Warp Studio</span>
+        <span style="color: #777777;">&bull;</span>
+        <span style="color: #aaaaaa; font-size: 11px;">${this.activePersona.name} (${this.activePersona.tier})</span>
       `;
+      triggerBtn.onmouseenter = () => { triggerBtn.style.borderColor = '#444444'; };
+      triggerBtn.onmouseleave = () => { triggerBtn.style.borderColor = '#282828'; };
 
       triggerBtn.onclick = () => this.toggleDrawer();
 
+      // Drawer panel
       const drawer = document.createElement('div');
       drawer.id = 'warp-drawer';
       drawer.style.cssText = `
         position: absolute;
-        bottom: 46px;
+        bottom: 42px;
         right: 0;
-        width: 380px;
+        width: 360px;
         max-height: 80vh;
-        background: #06070a;
-        border: 1px solid rgba(238, 240, 245, 0.12);
-        border-radius: 12px;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        background: #111111;
+        border: 1px solid #262626;
+        border-radius: 8px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
         display: none;
         flex-direction: column;
         overflow: hidden;
-        color: #ededf2;
+        color: #f0f0f0;
       `;
 
       container.appendChild(drawer);
@@ -477,96 +411,90 @@
       if (!drawer) return;
 
       drawer.innerHTML = `
-        <div style="padding: 14px 16px; border-bottom: 1px solid rgba(238, 240, 245, 0.08); display: flex; justify-content: space-between; align-items: baseline;">
+        <!-- Drawer Header -->
+        <div style="padding: 14px 16px; border-bottom: 1px solid #222222; display: flex; justify-content: space-between; align-items: center; background: #0c0c0c;">
           <div>
-            <div style="font-family: 'Cal Sans', sans-serif; font-size: 15px; letter-spacing: -0.01em;">Warp Studio</div>
-            <div style="font-size: 11px; color: #6b7385;">Feature flag & cohort simulation</div>
+            <div style="font-family: 'Cal Sans', sans-serif; font-size: 15px; color: #ffffff;">Experience Controller</div>
+            <div style="font-size: 11px; color: #777777;">Compare and switch between product experiences</div>
           </div>
-          <button id="warp-drawer-close" style="background: none; border: none; color: #6b7385; font-size: 16px; cursor: pointer;">&times;</button>
+          <button id="warp-drawer-close" style="background: none; border: none; color: #888888; font-size: 16px; cursor: pointer; padding: 2px 6px;">&times;</button>
         </div>
 
-        <div style="padding: 12px 16px; background: #0b0d14; border-bottom: 1px solid rgba(238, 240, 245, 0.08); display: flex; justify-content: space-between; align-items: center;">
-          <div>
-            <div style="font-size: 12px; font-weight: 500;">Live split-screen</div>
-            <div style="font-size: 11px; color: #6b7385;">Compare Baseline vs Experiment side-by-side</div>
-          </div>
-          <button id="warp-btn-open-mirror" style="background: #ededf2; color: #06070a; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer;">
-            Launch mirror
+        <!-- Primary Action: Launch Comparison -->
+        <div style="padding: 12px 16px; background: #161616; border-bottom: 1px solid #222222;">
+          <button id="warp-btn-open-mirror" style="width: 100%; height: 34px; background: #ffffff; color: #0a0a0a; border: none; border-radius: 4px; font-size: 12px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <span>Compare Both Experiences Side-by-Side &rarr;</span>
           </button>
         </div>
 
-        <div style="padding: 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; max-height: calc(80vh - 130px);">
+        <!-- Scrollable Body -->
+        <div style="padding: 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 18px; max-height: calc(80vh - 120px);">
+          
+          <!-- Section 1: User Profiles -->
           <div>
-            <div style="font-size: 11px; font-family: ui-monospace, monospace; color: #6b7385; text-transform: uppercase; margin-bottom: 8px;">
-              Active cohort
+            <div style="font-size: 11px; font-family: ui-monospace, monospace; text-transform: uppercase; color: #777777; margin-bottom: 8px;">
+              Active Experience
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 6px;">
               ${DEFAULT_PERSONAS.map((p) => `
                 <div class="warp-persona-card" data-persona-id="${p.id}" style="
-                  background: ${this.activePersona.id === p.id ? '#181d28' : '#0f1219'};
-                  border: 1px solid ${this.activePersona.id === p.id ? 'rgba(56, 189, 248, 0.3)' : 'rgba(238, 240, 245, 0.06)'};
+                  background: ${this.activePersona.id === p.id ? '#1f1f1f' : '#141414'};
+                  border: 1px solid ${this.activePersona.id === p.id ? '#444444' : '#222222'};
                   border-radius: 6px;
-                  padding: 8px 10px;
+                  padding: 10px 12px;
                   cursor: pointer;
                   display: flex;
                   justify-content: space-between;
                   align-items: center;
+                  transition: background 120ms;
                 ">
                   <div>
-                    <div style="font-size: 12px; font-weight: 500; color: ${this.activePersona.id === p.id ? '#38bdf8' : '#ededf2'};">${p.name}</div>
-                    <div style="font-size: 11px; color: #6b7385;">${p.role}</div>
+                    <div style="font-size: 13px; font-weight: 500; color: ${this.activePersona.id === p.id ? '#ffffff' : '#cccccc'};">
+                      ${p.name}
+                    </div>
+                    <div style="font-size: 11px; color: #777777; margin-top: 2px;">${p.summary}</div>
                   </div>
-                  <span style="font-family: ui-monospace, monospace; font-size: 10px; color: #9aa1b2;">${p.tier}</span>
+                  <span style="font-size: 11px; color: ${this.activePersona.id === p.id ? '#ffffff' : '#666666'}; font-family: ui-monospace, monospace; padding-left: 8px;">
+                    ${p.tier}
+                  </span>
                 </div>
               `).join('')}
             </div>
           </div>
 
+          <!-- Section 2: Feature Preferences -->
           <div>
-            <div style="font-size: 11px; font-family: ui-monospace, monospace; color: #6b7385; text-transform: uppercase; margin-bottom: 8px; display: flex; justify-content: space-between;">
-              <span>Overrides</span>
-              <span id="warp-btn-reset-flags" style="color: #6b7385; cursor: pointer; text-transform: none;">Reset</span>
+            <div style="font-size: 11px; font-family: ui-monospace, monospace; text-transform: uppercase; color: #777777; margin-bottom: 8px; display: flex; justify-content: space-between;">
+              <span>Custom Preferences</span>
+              <span id="warp-btn-reset-flags" style="color: #888888; cursor: pointer; text-transform: none;">Reset Defaults</span>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 6px;">
-              ${this.flags.map((flag) => {
-                const val = this.getFlag(flag.name);
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              ${this.flags.map((item) => {
+                const currentVal = this.getFlag(item.key);
                 return `
-                  <div style="background: #0f1219; border: 1px solid rgba(238, 240, 245, 0.06); border-radius: 6px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;">
-                    <div style="font-family: ui-monospace, monospace; font-size: 11px; color: #9aa1b2;">${flag.name}</div>
-                    <div>
-                      ${flag.isMultivariate ? `
-                        <select class="warp-flag-select" data-flag="${flag.name}" style="background: #181d28; color: #ededf2; border: 1px solid rgba(238, 240, 245, 0.08); border-radius: 4px; padding: 2px 6px; font-size: 11px; cursor: pointer;">
-                          ${flag.variants.map((v) => `
-                            <option value="${v}" ${val === v ? 'selected' : ''}>${v}</option>
-                          `).join('')}
-                        </select>
-                      ` : `
-                        <button class="warp-flag-toggle" data-flag="${flag.name}" style="
-                          background: ${val ? 'rgba(76, 195, 138, 0.15)' : '#181d28'};
-                          color: ${val ? '#4cc38a' : '#6b7385'};
-                          border: 1px solid ${val ? 'rgba(76, 195, 138, 0.3)' : 'rgba(238, 240, 245, 0.08)'};
-                          padding: 2px 8px;
-                          border-radius: 4px;
-                          font-size: 11px;
-                          cursor: pointer;
-                        ">
-                          ${val ? 'Active' : 'Off'}
-                        </button>
-                      `}
-                    </div>
+                  <div style="background: #141414; border: 1px solid #222222; border-radius: 6px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="font-size: 12px; color: #cccccc;">${item.label}</div>
+                    <select class="warp-flag-select" data-key="${item.key}" style="
+                      background: #1a1a1a;
+                      color: #ffffff;
+                      border: 1px solid #303030;
+                      border-radius: 4px;
+                      padding: 4px 8px;
+                      font-size: 11px;
+                      cursor: pointer;
+                    ">
+                      ${item.options.map((opt) => `
+                        <option value="${opt.val}" ${String(currentVal) === String(opt.val) ? 'selected' : ''}>${opt.label}</option>
+                      `).join('')}
+                    </select>
                   </div>
                 `;
               }).join('')}
             </div>
           </div>
 
-          <div>
-            <button id="warp-btn-qa-snapshot" style="width: 100%; background: #181d28; color: #9aa1b2; border: 1px solid rgba(238, 240, 245, 0.08); padding: 8px; border-radius: 6px; font-size: 12px; cursor: pointer;">
-              Copy QA state bundle
-            </button>
-          </div>
         </div>
       `;
 
@@ -584,17 +512,13 @@
         });
       });
 
-      document.querySelectorAll('.warp-flag-toggle').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const name = btn.getAttribute('data-flag');
-          if (name) this.setOverride(name, !this.getFlag(name));
-        });
-      });
-
       document.querySelectorAll('.warp-flag-select').forEach((sel) => {
         sel.addEventListener('change', (e) => {
-          const name = sel.getAttribute('data-flag');
-          if (name) this.setOverride(name, e.target.value);
+          const key = sel.getAttribute('data-key');
+          let val = e.target.value;
+          if (val === 'true') val = true;
+          if (val === 'false') val = false;
+          if (key) this.setOverride(key, val);
         });
       });
 
@@ -607,25 +531,11 @@
       document.getElementById('warp-btn-open-mirror')?.addEventListener('click', () => {
         this.launchMirror();
       });
-
-      document.getElementById('warp-btn-qa-snapshot')?.addEventListener('click', () => {
-        this.exportQASnapshot();
-      });
     }
 
     setPersona(persona) {
       this.activePersona = persona;
       if (persona.id === 'enterprise_us') {
-        this.overrides['new_checkout_flow'] = true;
-        this.overrides['pricing_display'] = 'annual';
-        this.overrides['v2_analytics_chart'] = 'interactive_bar';
-        this.overrides['beta_ai_copilot'] = true;
-      } else if (persona.id === 'free_eu') {
-        this.overrides['new_checkout_flow'] = false;
-        this.overrides['pricing_display'] = 'monthly';
-        this.overrides['v2_analytics_chart'] = 'simple_sparkline';
-        this.overrides['beta_ai_copilot'] = false;
-      } else if (persona.id === 'beta_pro') {
         this.overrides['new_checkout_flow'] = true;
         this.overrides['pricing_display'] = 'annual';
         this.overrides['v2_analytics_chart'] = 'interactive_bar';
@@ -641,9 +551,10 @@
       const triggerBtn = document.getElementById('warp-trigger-btn');
       if (triggerBtn) {
         triggerBtn.innerHTML = `
-          <span style="width: 6px; height: 6px; border-radius: 50%; background: #38bdf8;"></span>
-          <span style="font-family: 'Cal Sans', sans-serif; font-size: 14px;">Warp Studio</span>
-          <span style="color: #6b7385; font-size: 12px;">&bull; ${this.activePersona.name}</span>
+          <span style="width: 6px; height: 6px; border-radius: 1px; background: #ffffff;"></span>
+          <span style="font-family: 'Cal Sans', sans-serif; font-size: 13px;">Warp Studio</span>
+          <span style="color: #777777;">&bull;</span>
+          <span style="color: #aaaaaa; font-size: 11px;">${this.activePersona.name} (${this.activePersona.tier})</span>
         `;
       }
 
@@ -651,22 +562,32 @@
       if (this.options.onFlagsUpdate) this.options.onFlagsUpdate(this.getActiveFlags());
     }
 
-    setOverride(name, value) {
-      this.overrides[name] = value;
+    setOverride(key, value) {
+      this.overrides[key] = value;
       this.renderDrawerContent();
       if (this.options.onFlagsUpdate) this.options.onFlagsUpdate(this.getActiveFlags());
     }
 
-    getFlag(name) {
-      if (this.overrides[name] !== undefined) return this.overrides[name];
-      const found = this.flags.find((f) => f.name === name);
-      if (found) return found.value !== undefined ? found.value : found.enabled;
+    getFlag(key) {
+      if (this.overrides[key] !== undefined) return this.overrides[key];
+      // Defaults based on active persona
+      if (this.activePersona.id === 'enterprise_us') {
+        if (key === 'pricing_display') return 'annual';
+        if (key === 'new_checkout_flow') return true;
+        if (key === 'v2_analytics_chart') return 'interactive_bar';
+        if (key === 'beta_ai_copilot') return true;
+      } else {
+        if (key === 'pricing_display') return 'monthly';
+        if (key === 'new_checkout_flow') return false;
+        if (key === 'v2_analytics_chart') return 'simple_sparkline';
+        if (key === 'beta_ai_copilot') return false;
+      }
       return false;
     }
 
     getActiveFlags() {
       const res = {};
-      for (const f of this.flags) res[f.name] = this.getFlag(f.name);
+      for (const item of this.flags) res[item.key] = this.getFlag(item.key);
       return res;
     }
 
@@ -680,30 +601,9 @@
       urlB.searchParams.set('__warp_persona', 'enterprise_us');
 
       this.mirror.open({
-        variantALabel: 'Lukas Schmidt (Baseline &bull; Community EU)',
-        variantBLabel: 'Sarah Connor (Experiment &bull; Enterprise US)',
         variantAUrl: urlA.toString(),
         variantBUrl: urlB.toString(),
         initialSplit: 50
-      });
-    }
-
-    exportQASnapshot() {
-      const data = {
-        tool: 'Flagsmith Warp',
-        timestamp: new Date().toISOString(),
-        activePersona: this.activePersona,
-        activeFlags: this.getActiveFlags(),
-        environment: {
-          url: window.location.href,
-          userAgent: navigator.userAgent
-        }
-      };
-      const text = JSON.stringify(data, null, 2);
-      navigator.clipboard.writeText(text).then(() => {
-        alert('QA state bundle copied to clipboard.');
-      }).catch(() => {
-        console.log(text);
       });
     }
   }
