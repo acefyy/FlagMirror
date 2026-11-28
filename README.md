@@ -1,7 +1,7 @@
 # ⚡ Flagsmith Warp
 
 > **Interactive Split-Screen Mirror, Persona Simulator & Time-Travel Studio for Flagsmith**  
-> Built for the **WeMakeDevs Flagsmith Hackathon (Track 03: Build on Open Source Flagsmith — PS5 + GTA 6 Prize)**.
+> Built for the **WeMakeDevs Flagsmith Hackathon (Track 03: Build on Open Source Flagsmith - PS5 + GTA 6 Prize)**.
 
 [![Flagsmith Hackathon](https://img.shields.io/badge/WeMakeDevs-Flagsmith%20Hackathon-blue.svg)](https://www.wemakedevs.org/hackathons/flagsmith)
 [![Track 03](https://img.shields.io/badge/Track-03%3A%20Build%20on%20Open%20Source%20Flagsmith-orange.svg)](#)
@@ -152,19 +152,21 @@ FlagsmithWarp.init({
 
 ## 🎥 Demo Video Guide (2-Minute Walkthrough)
 
-* **0:00 - 0:25 (The Pain)**: Show a web app and explain the pain of testing A/B variants: opening multiple incognito windows, manually hacking traits in cookies, and constantly refreshing.
-* **0:25 - 1:00 (The Wow Factor - Split-Screen Mirror)**:
-  * Click `⚡ WARP STUDIO` $\rightarrow$ `Launch Mirror`.
-  * Drag the center slider left and right across the live running app.
-  * Show the interactive difference: Monthly vs Annual pricing, Legacy vs 1-Click checkout, and AI Copilot side-by-side.
-  * Show synchronized scrolling in action.
-* **1:00 - 1:35 (Persona Simulator)**:
-  * Switch between Sarah Connor (Enterprise) and Lukas Schmidt (Free).
-  * Show how the live app re-evaluates all Flagsmith flags on the fly with zero page reload.
-* **1:35 - 2:00 (QA Snapshot & Wrap-Up)**:
-  * Click `Copy QA Snapshot`.
-  * Show the exported JSON payload with reproducible flag states for Jira.
-  * Conclude with how this makes open-source Flagsmith the most visually inspectable feature flag platform in the world!
+See [DEMO_SCRIPT.md](file:///d:/Projects/flagsmith%20hackathon/DEMO_SCRIPT.md) for the complete scene-by-scene script.
+
+* **0:00 - 0:25 (The Pain)**: Show the challenge of testing A/B variants and multivariate feature flags across multiple browser tabs and cookies.
+* **0:25 - 0:50 (Pricing Cards & Flags)**:
+  * Show Folio's Free and Premium pricing cards side by side.
+  * Switch between **Version A** (6,99 euros/mo, Recommended badge) and **Version B** (8,99 euros/mo, Most popular badge, 14-day trial copy, highlighted card).
+* **0:50 - 1:20 (The Wow Factor: Interactive Split Slider)**:
+  * Click **Split slider** in the navbar to open the live split-screen comparison over the running app.
+  * Drag the center divider left and right across the live pricing cards.
+  * Show synchronized scrolling across both versions in lockstep.
+* **1:20 - 1:45 (Live Flag Toggles & Interactive Checkout)**:
+  * Toggle feature flags on the fly (price, badge, trial wording, highlight).
+  * Click through plan selection to verify the interactive review and confirmation states.
+* **1:45 - 2:00 (Wrap-Up)**:
+  * Summarize how Flagsmith Warp makes open-source Flagsmith the most visually inspectable feature flag platform.
 
 ---
 

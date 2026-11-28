@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Folio: Pricing Comparison Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-subtle: #fbfbfa;
+      --surface-tint: #f2f8f7;
+      --border: #e5e3dc;
+      --border-strong: #d4d1c7;
+      --text-primary: #161614;
+      --text-secondary: #57554e;
+      --text-muted: #858279;
+      --accent: #0f766e;
+      --accent-hover: #0d5e58;
+      --accent-border: #99cbc6;
+      --ink-btn: #161614;
+      --ink-btn-hover: #2b2a27;
+      --diff-bg: #fffbeb;
+      --diff-border: #f59e0b;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--text-primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .brand-tag {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 140ms var(--ease), color 140ms var(--ease);
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(22, 22, 20, 0.06);
+    }
+
+    .btn-split {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 140ms var(--ease), background 140ms var(--ease);
+      white-space: nowrap;
+    }
+
+    .btn-split:hover {
+      border-color: var(--text-primary);
+      background: var(--surface-subtle);
+    }
+
+    /* Main Layout */
+    .page-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-shell.single-mode {
+      max-width: 1040px;
+    }
+
+    /* Intro & Billing Row */
+    .hero-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero-copy h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .hero-copy p {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 560px;
+    }
+
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .billing-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .billing-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .billing-btn.active {
+      background: var(--text-primary);
+      color: #ffffff;
+    }
+
+    .save-note {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--surface-tint);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .billing-btn.active .save-note {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .diff-toggle-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 140ms var(--ease), background 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .diff-toggle-btn.active {
+      background: var(--diff-bg);
+      border-color: var(--diff-border);
+      color: #92400e;
+    }
+
+    /* Feature Flag Strip */
+    .flag-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .flag-bar-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .flag-bar-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--accent);
+    }
+
+    .flag-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .flag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), background 140ms var(--ease), color 140ms var(--ease);
+      white-space: nowrap;
+    }
+
+    .flag-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .flag-pill.on {
+      background: var(--surface-tint);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .pill-switch {
+      width: 26px;
+      height: 15px;
+      border-radius: 9999px;
+      background: var(--border-strong);
+      position: relative;
+      transition: background 140ms var(--ease);
+      flex-shrink: 0;
+    }
+
+    .flag-pill.on .pill-switch {
+      background: var(--accent);
+    }
+
+    .pill-knob {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: #ffffff;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 140ms var(--ease);
+    }
+
+    .flag-pill.on .pill-knob {
+      transform: translateX(11px);
+    }
+
+    .reset-link {
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 6px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .reset-link:hover {
+      color: var(--text-primary);
+    }
+
+    /* Comparison Layout */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .comparison-grid.single {
+      grid-template-columns: 1fr;
+    }
+
+    .version-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .version-panel.single-panel {
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+    .version-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .version-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .version-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .version-badge.accent {
+      background: var(--surface-tint);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .version-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .version-preview-btn {
+      border: none;
+      background: none;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .version-preview-btn:hover {
+      background: var(--bg);
+      color: var(--text-primary);
+    }
+
+    /* Two Pricing Cards Side by Side */
+    .cards-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .single-panel .cards-pair {
+      gap: 20px;
+    }
+
+    .pricing-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 160ms var(--ease), background 160ms var(--ease);
+    }
+
+    .single-panel .pricing-card {
+      padding: 24px;
+      gap: 20px;
+    }
+
+    .pricing-card.premium-highlighted {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, var(--surface-tint) 0%, #ffffff 38%);
+    }
+
+    .card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 24px;
+    }
+
+    .plan-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .plan-tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .plan-tag.popular {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .plan-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      min-height: 38px;
+    }
+
+    .price-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px 0;
+    }
+
+    .price-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .price-amount {
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .price-period {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .price-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      min-height: 18px;
+    }
+
+    .divider-line {
+      height: 1px;
+      background: var(--border);
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .feature-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--text-muted);
+    }
+
+    .pricing-card.premium-highlighted .feature-icon {
+      color: var(--accent);
+    }
+
+    .card-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      height: 38px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 140ms var(--ease), border-color 140ms var(--ease), transform 80ms var(--ease);
+    }
+
+    .cta-btn:active {
+      transform: scale(0.99);
+    }
+
+    .cta-secondary {
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .cta-secondary:hover {
+      background: var(--bg);
+      border-color: var(--text-primary);
+    }
+
+    .cta-primary {
+      background: var(--ink-btn);
+      color: #ffffff;
+      border: 1px solid var(--ink-btn);
+    }
+
+    .cta-primary:hover {
+      background: var(--ink-btn-hover);
+    }
+
+    .cta-accent {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+    }
+
+    .cta-accent:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .cta-helper {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      min-height: 16px;
+    }
+
+    /* Interactive Selection State */
+    .selection-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .selection-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .selection-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .selection-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .confirmed-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--surface-tint);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 16px;
+      color: var(--text-primary);
+    }
+
+    /* Subtle Diff Highlighting */
+    .diff-highlight {
+      background: var(--diff-bg);
+      border-radius: 6px;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .diff-card-ring {
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+
+    /* Iframe Mirror Mode */
+    body.mirror-child .topbar,
+    body.mirror-child .flag-bar,
+    body.mirror-child .hero-controls .diff-toggle-btn {
+      display: none;
+    }
+
+    body.mirror-child .page-shell {
+      padding-top: 32px;
+      max-width: 880px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        height: auto;
+        padding: 12px 16px;
+        flex-wrap: wrap;
+      }
+      .brand-sep, .brand-tag {
+        display: none;
+      }
+      .page-shell {
+        padding: 20px 16px 72px;
+      }
+      .cards-pair {
+        grid-template-columns: 1fr;
+      }
+      .flag-pills {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="12" height="14" rx="2"></rect>
+            <path d="M8 20h10a2 2 0 0 0 2-2V8"></path>
+          </svg>
+        </div>
+        <span class="brand-name">Folio</span>
+        <span class="brand-sep"></span>
+        <span class="brand-tag">Pricing Experience Demo</span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="segmented" role="tablist" aria-label="Version selection">
+          <button type="button" class="seg-btn" data-view="singleA" role="tab">Version A</button>
+          <button type="button" class="seg-btn active" data-view="singleB" role="tab">Version B</button>
+        </div>
+
+        <button type="button" class="btn-split" id="btn-launch-split">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="12" y1="4" x2="12" y2="20"></line>
+          </svg>
+          <span>Split slider</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell" id="page-shell">
+    <section class="hero-row">
+      <div class="hero-copy">
+        <h1 id="hero-title">Simple, transparent pricing</h1>
+        <p id="hero-subtitle">Compare two versions of the same pricing page to see how feature flags adjust prices, wording, and visual emphasis.</p>
+      </div>
+
+      <div class="hero-controls">
+        <div class="billing-toggle" role="group" aria-label="Billing cycle">
+          <button type="button" class="billing-btn active" data-billing="monthly">Monthly</button>
+          <button type="button" class="billing-btn" data-billing="yearly">
+            <span>Yearly</span>
+            <span class="save-note">Save 20%</span>
+          </button>
+        </div>
+
+        <button type="button" class="diff-toggle-btn" id="btn-highlight-diff" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>Highlight differences</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="flag-bar" id="flag-bar" aria-label="Feature flag controls">
+      <div class="flag-bar-label">
+        <span class="flag-bar-dot"></span>
+        <span id="flag-bar-title">Version B feature flags</span>
+      </div>
+
+      <div class="flag-pills" id="flag-pills-root">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <section class="comparison-grid" id="comparison-root">
+      <!-- Rendered dynamically -->
+    </section>
+  </main>
+
+  <script src="/warp.js"></script>
+  <script>
+    const CHECK_ICON = `
+      <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    `;
+
+    const params = new URLSearchParams(window.location.search);
+    const mirrorVariant = params.get('__warp_variant');
+
+    const state = {
+      viewMode: mirrorVariant === 'A' ? 'singleA' : 'singleB',
+      billing: params.get('billing') === 'yearly' ? 'yearly' : 'monthly',
+      highlightDiff: false,
+      selections: {
+        A: null, // { plan: 'free' | 'premium', confirmed: boolean }
+        B: null
+      }
+    };
+
+    if (mirrorVariant) {
+      document.body.classList.add('mirror-child');
+    }
+
+    const warp = window.FlagsmithWarp.init({
+      hideFloatingTrigger: true,
+      onFlagsUpdate: () => {
+        if (state.viewMode === 'singleA') {
+          state.viewMode = 'singleB';
+        }
+        render();
+      }
+    });
+
+    function getVersionConfig(flags, billing) {
+      const isHigherPrice = !!flags.higher_price_tier;
+      const isPopularBadge = !!flags.popular_badge_style;
+      const isTrialCopy = !!flags.trial_focused_copy;
+      const isAccentCard = !!flags.accent_card_highlight;
+
+      const monthlyPrice = isHigherPrice ? '€8,99' : '€6,99';
+      const yearlyPrice = isHigherPrice ? '€7,19' : '€5,59';
+      const activePrice = billing === 'yearly' ? yearlyPrice : monthlyPrice;
+
+      const freePlan = {
+        id: 'free',
+        name: 'Free plan',
+        badge: isPopularBadge ? 'Starter' : '',
+        badgePopular: false,
+        description: isTrialCopy
+          ? 'A simple way to organize everyday notes at zero cost.'
+          : 'Everything you need for personal notes and daily lists.',
+        price: '€0',
+        period: billing === 'yearly' ? '/ month' : '/ month',
+        priceNote: 'Free forever, no card needed',
+        features: isTrialCopy
+          ? [
+              'Up to 3 active notebooks',
+              'Use on 2 devices at once',
+              '500 MB cloud storage',
+              'Quick keyword search'
+            ]
+          : [
+              'Up to 3 active notebooks',
+              'Sync across 2 devices',
+              '500 MB file storage',
+              'Standard search'
+            ],
+        ctaLabel: isTrialCopy ? 'Start for free' : 'Get started free',
+        helper: isAccentCard ? 'Ready in under a minute' : ''
+      };
+
+      const premiumPlan = {
+        id: 'premium',
+        name: 'Premium plan',
+        badge: isPopularBadge ? 'Most popular' : 'Recommended',
+        badgePopular: isPopularBadge,
+        description: isTrialCopy
+          ? 'Designed for power users who want unlimited space and peace of mind.'
+          : 'Extra space, unlimited notebooks, and offline access anywhere.',
+        price: activePrice,
+        period: '/ month',
+        priceNote: billing === 'yearly'
+          ? (isHigherPrice ? 'Billed yearly (€86,28), save 20%' : 'Billed yearly (€67,08), save 20%')
+          : (isTrialCopy ? '14-day free trial, cancel anytime' : 'Billed monthly, cancel anytime'),
+        features: isTrialCopy
+          ? [
+              'Unlimited notebooks and shared folders',
+              'Instant sync on unlimited devices',
+              '50 GB secure cloud storage',
+              'Works offline with 30-day history',
+              'Fast priority support'
+            ]
+          : [
+              'Unlimited notebooks and folders',
+              'Sync across all your devices',
+              '50 GB encrypted storage',
+              'Offline access and version history',
+              'Priority email support'
+            ],
+        ctaLabel: isTrialCopy ? 'Try Premium free for 14 days' : 'Choose Premium',
+        helper: isAccentCard ? 'No card charged during trial' : '',
+        highlighted: isAccentCard
+      };
+
+      return {
+        flags,
+        free: freePlan,
+        premium: premiumPlan
+      };
+    }
+
+    function diffClass(condition, extraClass = 'diff-highlight') {
+      return state.highlightDiff && condition ? extraClass : '';
+    }
+
+    function renderCard(plan, slotKey, isPremium, baselinePlan) {
+      const hasPriceDiff = baselinePlan && plan.price !== baselinePlan.price;
+      const hasBadgeDiff = baselinePlan && (plan.badge !== baselinePlan.badge || plan.badgePopular !== baselinePlan.badgePopular);
+      const hasDescDiff = baselinePlan && plan.description !== baselinePlan.description;
+      const hasCtaDiff = baselinePlan && plan.ctaLabel !== baselinePlan.ctaLabel;
+      const hasStyleDiff = baselinePlan && !!plan.highlighted !== !!baselinePlan.highlighted;
+
+      const cardClasses = [
+        'pricing-card',
+        isPremium && plan.highlighted ? 'premium-highlighted' : '',
+        diffClass(hasStyleDiff, 'diff-card-ring')
+      ].filter(Boolean).join(' ');
+
+      const ctaClass = !isPremium
+        ? 'cta-secondary'
+        : (plan.highlighted ? 'cta-accent' : 'cta-primary');
+
+      return `
+        <article class="${cardClasses}">
+          <div class="card-top">
+            <div class="card-header-row">
+              <h2 class="plan-name">${plan.name}</h2>
+              ${plan.badge ? `
+                <span class="plan-tag ${plan.badgePopular ? 'popular' : ''} ${diffClass(hasBadgeDiff)}">
+                  ${plan.badge}
+                </span>
+              ` : '<span></span>'}
+            </div>
+
+            <p class="plan-desc ${diffClass(hasDescDiff)}">${plan.description}</p>
+
+            <div class="price-block">
+              <div class="price-line ${diffClass(hasPriceDiff)}">
+                <span class="price-amount">${plan.price}</span>
+                <span class="price-period">${plan.period}</span>
+              </div>
+              <div class="price-note ${diffClass(baselinePlan && plan.priceNote !== baselinePlan.priceNote)}">${plan.priceNote}</div>
+            </div>
+
+            <div class="divider-line"></div>
+
+            <ul class="feature-list">
+              ${plan.features.map((feat, idx) => {
+                const featDiff = baselinePlan && baselinePlan.features[idx] !== feat;
+                return `
+                  <li class="feature-item ${diffClass(featDiff)}">
+                    ${CHECK_ICON}
+                    <span>${feat}</span>
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+          </div>
+
+          <div class="card-bottom">
+            <button
+              type="button"
+              class="cta-btn ${ctaClass} ${diffClass(hasCtaDiff)}"
+              data-select-slot="${slotKey}"
+              data-select-plan="${plan.id}"
+            >
+              ${plan.ctaLabel}
+            </button>
+            <div class="cta-helper">${plan.helper || '&nbsp;'}</div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderSelectionView(config, slotKey) {
+      const sel = state.selections[slotKey];
+      const plan = sel.plan === 'premium' ? config.premium : config.free;
+
+      if (sel.confirmed) {
+        return `
+          <div class="selection-box">
+            <div class="confirmed-banner">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="9 12 11.5 14.5 16 9.5"></polyline>
+              </svg>
+              <div>
+                <div style="font-size: 15px; font-weight: 600;">${plan.name} is ready</div>
+                <div style="font-size: 13px; color: #57554e; margin-top: 2px;">
+                  ${sel.plan === 'premium'
+                    ? `Selected at ${plan.price} ${plan.period} (${state.billing} billing). ${plan.priceNote}.`
+                    : 'Your personal workspace is active with 3 notebooks and 500 MB storage.'}
+                </div>
+              </div>
+            </div>
+
+            <div class="selection-summary">
+              <div style="font-size: 12px; font-weight: 600; color: #57554e;">Included in your plan</div>
+              <ul class="feature-list">
+                ${plan.features.map((f) => `<li class="feature-item">${CHECK_ICON}<span>${f}</span></li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="selection-actions">
+              <button type="button" class="cta-btn cta-secondary" data-reset-slot="${slotKey}">
+                Back to pricing cards
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="selection-box">
+          <div class="selection-top">
+            <div>
+              <div style="font-size: 12px; color: #57554e;">Review selection</div>
+              <div style="font-size: 18px; font-weight: 600; margin-top: 2px;">${plan.name}</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums;">${plan.price}</div>
+              <div style="font-size: 12px; color: #57554e;">${plan.period} &middot; ${state.billing}</div>
+            </div>
+          </div>
+
+          <div class="selection-summary">
+            <div style="font-size: 13px; color: #57554e;">${plan.description}</div>
+            <div class="divider-line"></div>
+            <ul class="feature-list">
+              ${plan.features.map((f) => `<li class="feature-item">${CHECK_ICON}<span>${f}</span></li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="selection-actions">
+            <button type="button" class="cta-btn cta-secondary" data-reset-slot="${slotKey}">
+              Change plan
+            </button>
+            <button
+              type="button"
+              class="cta-btn ${plan.highlighted ? 'cta-accent' : 'cta-primary'}"
+              data-confirm-slot="${slotKey}"
+            >
+              ${sel.plan === 'premium' ? 'Confirm Premium' : 'Confirm Free plan'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFlagBar() {
+      const flagPillsRoot = document.getElementById('flag-pills-root');
+      const flagBarTitle = document.getElementById('flag-bar-title');
+      const flagBar = document.getElementById('flag-bar');
+      if (!flagPillsRoot || !flagBar) return;
+
+      if (state.viewMode === 'singleA') {
+        flagBarTitle.textContent = 'Version A (Baseline - flags off)';
+      } else {
+        flagBarTitle.textContent = 'Version B feature flags';
+      }
+
+      const activeFlags = state.viewMode === 'singleA'
+        ? window.FlagsmithWarp.buildPresetFlags('A')
+        : warp.getFlags();
+
+      const defs = window.FlagsmithWarp.FLAG_DEFINITIONS;
+      const defaultB = window.FlagsmithWarp.buildPresetFlags('B');
+      const isModifiedFromB = defs.some((d) => activeFlags[d.key] !== defaultB[d.key]);
+
+      flagPillsRoot.innerHTML = defs.map((def) => {
+        const isOn = !!activeFlags[def.key];
+        return `
+          <button
+            type="button"
+            class="flag-pill ${isOn ? 'on' : ''}"
+            data-toggle-flag="${def.key}"
+            title="${def.description}"
+            aria-pressed="${isOn}"
+          >
+            <span>${def.label}</span>
+            <span class="pill-switch" aria-hidden="true"><span class="pill-knob"></span></span>
+          </button>
+        `;
+      }).join('') + (isModifiedFromB && state.viewMode !== 'singleA'
+        ? '<button type="button" class="reset-link" id="btn-reset-b">Reset to Version B</button>'
+        : '');
+
+      flagPillsRoot.querySelectorAll('[data-toggle-flag]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-toggle-flag');
+          if (!key) return;
+          if (state.viewMode === 'singleA') {
+            // Switching a flag from Version A transitions smoothly into live customized mode
+            const nextFlags = window.FlagsmithWarp.buildPresetFlags('A');
+            nextFlags[key] = !nextFlags[key];
+            Object.entries(nextFlags).forEach(([k, v]) => warp.setFlag(k, v));
+            state.viewMode = 'singleB';
+          } else {
+            warp.setFlag(key, !warp.getFlag(key));
+          }
+          render();
+        });
+      });
+
+      document.getElementById('btn-reset-b')?.addEventListener('click', () => {
+        warp.setPreset('B');
+        render();
+      });
+    }
+
+    function render() {
+      const shell = document.getElementById('page-shell');
+      const root = document.getElementById('comparison-root');
+      const diffBtn = document.getElementById('btn-highlight-diff');
+
+      // Sync top view buttons
+      document.querySelectorAll('[data-view]').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-view') === state.viewMode);
+      });
+
+      // Sync billing buttons
+      document.querySelectorAll('[data-billing]').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-billing') === state.billing);
+      });
+
+      // Diff toggle visibility
+      if (diffBtn) {
+        diffBtn.style.display = !mirrorVariant ? 'inline-flex' : 'none';
+        diffBtn.classList.toggle('active', state.highlightDiff);
+        diffBtn.setAttribute('aria-pressed', String(state.highlightDiff));
+      }
+
+      shell.classList.add('single-mode');
+      root.classList.add('single');
+
+      renderFlagBar();
+
+      const flagsA = window.FlagsmithWarp.buildPresetFlags('A');
+      const flagsB = warp.getFlags();
+      const configA = getVersionConfig(flagsA, state.billing);
+      const configB = getVersionConfig(flagsB, state.billing);
+
+      if (state.viewMode === 'singleA') {
+        const compareRef = state.highlightDiff ? configB : null;
+        root.innerHTML = `
+          <div class="version-panel single-panel">
+            ${state.selections.A
+              ? renderSelectionView(configA, 'A')
+              : `<div class="cards-pair">
+                  ${renderCard(configA.free, 'A', false, compareRef ? compareRef.free : null)}
+                  ${renderCard(configA.premium, 'A', true, compareRef ? compareRef.premium : null)}
+                </div>`
+            }
+          </div>
+        `;
+      } else {
+        const compareRef = state.highlightDiff ? configA : null;
+        root.innerHTML = `
+          <div class="version-panel single-panel">
+            ${state.selections.B
+              ? renderSelectionView(configB, 'B')
+              : `<div class="cards-pair">
+                  ${renderCard(configB.free, 'B', false, compareRef ? compareRef.free : null)}
+                  ${renderCard(configB.premium, 'B', true, compareRef ? compareRef.premium : null)}
+                </div>`
+            }
+          </div>
+        `;
+      }
+
+      // Attach card & panel interaction listeners
+      root.querySelectorAll('[data-select-plan]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slot = btn.getAttribute('data-select-slot');
+          const plan = btn.getAttribute('data-select-plan');
+          if (slot && plan) {
+            state.selections[slot] = { plan, confirmed: false };
+            render();
+          }
+        });
+      });
+
+      root.querySelectorAll('[data-confirm-slot]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slot = btn.getAttribute('data-confirm-slot');
+          if (slot && state.selections[slot]) {
+            state.selections[slot].confirmed = true;
+            render();
+          }
+        });
+      });
+
+      root.querySelectorAll('[data-reset-slot]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slot = btn.getAttribute('data-reset-slot');
+          if (slot) {
+            state.selections[slot] = null;
+            render();
+          }
+        });
+      });
+    }
+
+    // Top bar listeners
+    document.querySelectorAll('[data-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const view = btn.getAttribute('data-view');
+        if (!view) return;
+        state.viewMode = view;
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-billing]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const billing = btn.getAttribute('data-billing');
+        if (billing) {
+          state.billing = billing;
+          render();
+        }
+      });
+    });
+
+    document.getElementById('btn-highlight-diff')?.addEventListener('click', () => {
+      state.highlightDiff = !state.highlightDiff;
+      render();
+    });
+
+    document.getElementById('btn-launch-split')?.addEventListener('click', () => {
+      warp.launchMirror({ billing: state.billing });
+    });
+
+    render();
+  </script>
+</body>
+</html>
