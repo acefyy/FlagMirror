@@ -54,13 +54,15 @@ A crisp, engaging 2-minute walkthrough script designed for the Flagsmith Hackath
 ### Scene 4: Real-Time Flag Toggles & Interactive Selection (1:20 - 1:45)
 **Visual:**
 - Close the split slider.
-- Toggle the "Updated price (8,99)" pill off to see the price instantly revert to 6,99.
-- Toggle it back on.
+- Click the **Feature flags** dropdown button in the top navbar.
+- The compact dropdown opens smoothly, displaying all 4 feature flags with their live toggle switches and active count badge.
+- Toggle the "Updated price (8,99)" switch off to see the price on the Premium card instantly update to 6,99 euros.
+- Toggle it back on and close the dropdown.
 - Click "Try Premium free for 14 days" on the Premium card to reveal the review and confirmation screen.
 - Click "Confirm Premium" to see the active plan confirmation banner.
 
 **Voiceover:**
-> "Every feature flag can be toggled live right from the controls strip: toggle the price, the popular badge, trial wording, or the card highlight.
+> "Every feature flag can be toggled live right from the compact Feature flags dropdown in the navbar: toggle the price, the popular badge, trial wording, or the card highlight without cluttering the page.
 > Both cards are fully interactive. When a user selects a plan, they move into review and confirmation states tailored to the active flag settings."
 
 ---
