@@ -1,7 +1,7 @@
 {
-  "name": "@flagsmith/warp",
+  "name": "flagmirror",
   "version": "1.0.0",
-  "description": "Interactive Live Split-Screen Mirror, Persona Simulator & Time-Travel Studio for Flagsmith",
+  "description": "Interactive Live Split-Screen Mirror & Visual Comparison Studio for Feature Flags",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {

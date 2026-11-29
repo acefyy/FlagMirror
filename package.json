@@ -1,8 +1,8 @@
 {
-  "name": "flagsmith-warp-workspace",
+  "name": "flagmirror-workspace",
   "version": "1.0.0",
   "private": true,
-  "description": "Flagsmith Warp - Interactive Split-Screen Mirror, Persona Simulator & Time-Travel Studio",
+  "description": "FlagMirror - Interactive Split-Screen Mirror, Persona Simulator & Visual Comparison Studio for Feature Flags",
   "workspaces": [
     "packages/*",
     "demo-app"

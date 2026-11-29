@@ -2,7 +2,7 @@
   "name": "demo-app",
   "version": "1.0.0",
   "private": true,
-  "description": "Realistic SaaS App with Flagsmith Feature Flags for FlagGuard Demo",
+  "description": "Realistic SaaS Pricing App with FlagMirror Split-Screen Comparison",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js"

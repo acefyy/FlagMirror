@@ -44,5 +44,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`[Folio Pricing Demo] Running at http://localhost:${PORT}`);
+  console.log(`[Folio Pricing Demo - Powered by FlagMirror] Running at http://localhost:${PORT}`);
 });

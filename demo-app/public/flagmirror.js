@@ -1,5 +1,5 @@
 /**
- * Flagsmith Warp Client Studio (Everyday Pricing Demo Edition)
+ * FlagMirror Client Studio (Everyday Pricing Demo Edition)
  * Lets anyone switch feature flags, preview versions, and open the interactive split-screen mirror.
  */
 
@@ -60,10 +60,10 @@
       this.splitPercentage = options.initialSplit || 50;
 
       const overlay = document.createElement('div');
-      overlay.id = 'flagsmith-warp-mirror-overlay';
+      overlay.id = 'flagmirror-mirror-overlay';
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
-      overlay.setAttribute('aria-label', 'Split screen comparison');
+      overlay.setAttribute('aria-label', 'FlagMirror split screen comparison');
       overlay.style.cssText = `
         position: fixed;
         inset: 0;
@@ -92,7 +92,7 @@
         <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
           <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; white-space: nowrap;">
             <span style="width: 8px; height: 8px; border-radius: 9999px; background: #0f766e; display: inline-block;"></span>
-            <span>Split Comparison</span>
+            <span>FlagMirror Split Comparison</span>
           </div>
           <div style="height: 16px; width: 1px; background: #e5e3dc;"></div>
           <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; flex-wrap: wrap;">
@@ -356,6 +356,31 @@
             Object.assign(this.flags, JSON.parse(customFlags));
           } catch (e) {}
         }
+      } else if (this.options.apiUrl && this.options.environmentKey) {
+        this.syncFromFlagsmith();
+      }
+    }
+
+    async syncFromFlagsmith() {
+      try {
+        const baseUrl = this.options.apiUrl.replace(/\/+$/, '');
+        const res = await fetch(`${baseUrl}/flags/`, {
+          headers: { 'X-Environment-Key': this.options.environmentKey }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data)) return;
+        for (const item of data) {
+          const name = item?.feature?.name;
+          if (name && Object.prototype.hasOwnProperty.call(this.flags, name)) {
+            this.flags[name] = !!item.enabled;
+          }
+        }
+        this.updateTriggerLabel();
+        this.renderDrawer();
+        if (this.options.onFlagsUpdate) this.options.onFlagsUpdate({ ...this.flags });
+      } catch (e) {
+        // Fallback to local preset flags when Flagsmith server is unreachable
       }
     }
 
@@ -555,7 +580,7 @@
     }
   }
 
-  global.FlagsmithWarp = {
+  const FlagMirrorSDK = {
     FLAG_DEFINITIONS,
     buildPresetFlags,
     init: function (options) {
@@ -568,4 +593,7 @@
       return hud;
     }
   };
+
+  global.FlagMirror = FlagMirrorSDK;
+  global.FlagsmithWarp = FlagMirrorSDK;
 })(typeof window !== 'undefined' ? window : this);

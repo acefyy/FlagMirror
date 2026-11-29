@@ -6,7 +6,7 @@ export * from './hud';
 import { WarpHud, HudOptions } from './hud';
 
 // Convenience auto-initializer
-export function initFlagsmithWarp(options: HudOptions = {}): WarpHud {
+export function initFlagMirror(options: HudOptions = {}): WarpHud {
   const hud = new WarpHud(options);
   if (typeof document !== 'undefined') {
     window.addEventListener('DOMContentLoaded', () => hud.mount());
@@ -16,3 +16,5 @@ export function initFlagsmithWarp(options: HudOptions = {}): WarpHud {
   }
   return hud;
 }
+
+export const initFlagsmithWarp = initFlagMirror;
